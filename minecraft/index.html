@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eaglercraft Meteor</title>
+<style>
+html,body{margin:0;height:100%;background:#101014;color:#d8d8e0;font:15px/1.4 system-ui,sans-serif}
+#box{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+#bar{width:min(420px,80vw);height:8px;background:#2a2a33;border-radius:4px;overflow:hidden}
+#fill{height:100%;width:0;background:#9146ff;transition:width .15s}
+#err{color:#ff7b7b;max-width:80vw;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<div id="box"><div>Meteor Client &middot; Eaglercraft 26.2</div><div id="bar"><div id="fill"></div></div><div id="pct">Downloading game&hellip;</div><div id="err"></div></div>
+<script>
+(async () => {
+  const parts = [{"name": "part000.html", "bytes": 47185920}, {"name": "part001.html", "bytes": 47185920}, {"name": "part002.html", "bytes": 47185920}, {"name": "part003.html", "bytes": 9046484}], total = 150604244, version = "d76f813d7541";
+  const fill = document.getElementById("fill"), pct = document.getElementById("pct");
+  let got = 0;
+  const texts = [];
+  try {
+    for (const part of parts) {
+      const response = await fetch(part.name + "?v=" + version);
+      if (!response.ok) throw new Error(part.name + ": HTTP " + response.status);
+      const reader = response.body.getReader(), chunks = [];
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        chunks.push(value);
+        got += value.length;
+        fill.style.width = (100 * got / total).toFixed(1) + "%";
+        pct.textContent = "Downloading game\u2026 " + Math.floor(100 * got / total) + "% (" + (got / 1048576).toFixed(0) + " / " + (total / 1048576).toFixed(0) + " MB)";
+      }
+      texts.push(await new Blob(chunks).text());
+    }
+    pct.textContent = "Starting\u2026";
+    const html = texts.join("");
+    document.open();
+    document.write(html);
+    document.close();
+  } catch (e) {
+    document.getElementById("err").textContent = "Could not load the game: " + e.message;
+  }
+})();
+</script>
+</body>
+</html>
